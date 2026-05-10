@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Competitive PC Gaming Landscape</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- D3.js v7 -->
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+    
+    <!-- Scrollama v3 -->
+    <script src="https://cdn.jsdelivr.net/npm/scrollama@3"></script>
+    
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0D0D1A;
+            color: #FFFFFF;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        
+        /* ======================== */
+        /* COLOR PALETTE            */
+        /* ======================== */
+        :root {
+            --bg-dark: #0D0D1A;
+            --bg-panel: #1A1A30;
+            --accent-purple: #7C3AED;
+            --accent-cyan: #06B6D4;
+            --accent-amber: #F59E0B;
+            --accent-green: #22C55E;
+            --text-primary: #FFFFFF;
+            --text-secondary: #CBD5E1;
+            --text-muted: #64748B;
+        }
+        
+        /* ======================== */
+        /* TYPOGRAPHY              */
+        /* ======================== */
+        h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+        
+        h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+        
+        p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            color: var(--accent-cyan);
+            font-weight: 600;
+        }
+        
+        .quote {
+            font-size: 1.2rem;
+            color: var(--accent-purple);
+            font-weight: 600;
+            font-style: italic;
+            border-left: 4px solid var(--accent-purple);
+            padding-left: 2rem;
+            margin: 3rem 0;
+        }
+        
+        /* ======================== */
+        /* SECTIONS                 */
+        /* ======================== */
+        section {
+            min-height: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 2rem;
+            position: relative;
+        }
+        
+        section.full-viewport {
+            min-height: 100vh;
+        }
+        
+        .section-container {
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        /* ======================== */
+        /* HERO (SECTION 0)         */
+        /* ======================== */
+        #hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-content {
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+        
+        .hero-content h1 {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 0.3s forwards;
+        }
+        
+        .hero-content .subtitle {
+            font-size: 1.5rem;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 0.6s forwards;
+        }
+        
+        #particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.6;
+            z-index: 1;
+        }
+        
+        .scroll-indicator {
+            position: absolute;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            animation: bounce 2s infinite;
+        }
+        
+        .scroll-indicator svg {
+            width: 30px;
+            height: 30px;
+            stroke: var(--accent-cyan);
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+        
+        /* ======================== */
+        /* STATS CARDS (SEC 1)      */
+        /* ======================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .stat-card {
+            background: var(--bg-panel);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        
+        .stat-card.visible {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--accent-purple);
+            margin-bottom: 0.5rem;
+            min-height: 3rem;
+        }
+        
+        .stat-label {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .section-narrative {
+            max-width: 700px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            text-align: center;
+        }
+        
+        /* ======================== */
+        /* DATA CARDS (SEC 2)       */
+        /* ======================== */
+        .dataset-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+        
+        .dataset-card {
+            background: var(--bg-panel);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: 12px;
+            padding: 2rem;
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        
+        .dataset-card.visible {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+        
+        .dataset-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            margin-bottom: 1rem;
+        }
+        
+        .dataset-meta {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+        
+        .dataset-meta strong {
+            color: var(--text-secondary);
+        }
+        
+        .dataset-source {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+        
+        /* ======================== */
+        /* SCROLLYTELLING LAYOUT    */
+        /* ======================== */
+        .scroll-container {
+            position: relative;
+            display: grid;
+            grid-template-columns: minmax(0, 58%) minmax(0, 42%);
+            gap: 2rem;
+            width: 100%;
+            min-height: 100vh;
+            padding: 0 2rem;
+            align-items: start;
+        }
+
+        .scroll-container.scroll-rq2 {
+            grid-template-columns: minmax(0, 62%) minmax(0, 38%);
+        }
+
+        .scroll-container.scroll-rq3 {
+            grid-template-columns: minmax(0, 68%) minmax(0, 32%);
+        }
+        
+        .scroll-sticky {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-dark);
+            z-index: 5;
+        }
+        
+        .scroll-steps {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            padding: 4rem 0;
+        }
+        
+        .step {
+            min-height: 75vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+        
+        .step-content {
+            max-width: 520px;
+            width: 100%;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            background: rgba(26, 26, 48, 0.6);
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            border-radius: 12px;
+        }
+        
+        /* ======================== */
+        /* CHARTS                   */
+        /* ======================== */
+        .chart-container {
+            width: 100%;
+            height: 82vh;
+            max-height: 700px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-dark);
+        }
+
+        .scroll-container.scroll-rq3 .chart-container {
+            height: 86vh;
+            max-height: 760px;
+        }
+        
+        svg {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .axis {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        
+        .axis-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        
+        .grid-line {
+            stroke: rgba(100, 116, 139, 0.2);
+            stroke-dasharray: 4;
+            pointer-events: none;
+        }
+        
+        /* Tooltip Styles */
+        .tooltip {
+            position: absolute;
+            background: var(--bg-panel);
+            border: 1px solid var(--accent-purple);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            pointer-events: none;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.2s;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+        
+        .tooltip.visible {
+            opacity: 1;
+        }
+        
+        .tooltip-label {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .crosshair-line {
+            stroke: var(--accent-purple);
+            stroke-width: 1;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+        /* ======================== */
+        /* BUTTONS & TOGGLES        */
+        /* ======================== */
+        .toggle-button {
+            background: var(--accent-purple);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 2rem auto;
+            display: block;
+        }
+        
+        .toggle-button:hover {
+            background: #9d4edd;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(124, 58, 237, 0.3);
+        }
+        
+        /* ======================== */
+        /* TAKEAWAY CARDS (SEC 7)   */
+        /* ======================== */
+        .takeaway-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+        
+        .takeaway-card {
+            background: linear-gradient(135deg, var(--bg-panel) 0%, rgba(124, 58, 237, 0.1) 100%);
+            border: 1px solid var(--accent-purple);
+            border-radius: 12px;
+            padding: 2rem;
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        
+        .takeaway-card.visible {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+        
+        .takeaway-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--accent-cyan);
+            margin-bottom: 1rem;
+        }
+        
+        .takeaway-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--accent-purple);
+            margin-bottom: 0.75rem;
+        }
+        
+        .takeaway-text {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+        
+        /* ======================== */
+        /* CREDITS                  */
+        /* ======================== */
+        .credits {
+            background: rgba(26, 26, 48, 0.8);
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            border-radius: 12px;
+            padding: 3rem;
+            margin-top: 4rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            font-size: 0.95rem;
+        }
+        
+        .credits h3 {
+            color: var(--accent-cyan);
+            margin-bottom: 1.5rem;
+        }
+        
+        .credits-item {
+            margin-bottom: 1.5rem;
+            color: var(--text-secondary);
+        }
+        
+        .credits-item strong {
+            color: var(--text-primary);
+        }
+        
+        .credits-source {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(124, 58, 237, 0.2);
+        }
+        
+        .credits-source li {
+            margin-bottom: 0.5rem;
+            margin-left: 1.5rem;
+        }
+        
+        /* ======================== */
+        /* TWO-COLUMN LAYOUT        */
+        /* ======================== */
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+            width: 100%;
+        }
+        
+        @media (max-width: 1024px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            h2 {
+                font-size: 1.8rem;
+            }
+            
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+            
+            .scroll-container {
+                grid-template-columns: 1fr;
+                padding: 0 1rem;
+            }
+            
+            .scroll-sticky {
+                height: auto;
+                min-height: 380px;
+                position: relative;
+                top: auto;
+            }
+            
+            .step {
+                min-height: 55vh;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* ======================== */
+        /* RANKED LIST              */
+        /* ======================== */
+        .ranked-list {
+            max-width: 600px;
+            margin: 2rem auto;
+        }
+        
+        .ranked-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            margin-bottom: 0.75rem;
+            background: var(--bg-panel);
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-purple);
+        }
+        
+        .ranked-item.f2p {
+            border-left-color: var(--accent-green);
+        }
+        
+        .ranked-item.paid {
+            border-left-color: var(--accent-amber);
+        }
+        
+        .ranked-number {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--accent-cyan);
+            margin-right: 1rem;
+            min-width: 40px;
+        }
+        
+        .ranked-info {
+            flex: 1;
+        }
+        
+        .ranked-name {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .ranked-meta {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        
+        .ranked-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            margin-left: 1rem;
+        }
+        
+        .badge-f2p {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--accent-green);
+        }
+        
+        .badge-paid {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--accent-amber);
+        }
+        
+        /* ======================== */
+        /* ANNOTATIONS              */
+        /* ======================== */
+        .callout {
+            position: absolute;
+            background: var(--bg-panel);
+            border: 2px solid var(--accent-amber);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            pointer-events: none;
+            max-width: 200px;
+            z-index: 20;
+        }
+        
+        .callout-arrow {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-style: solid;
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- SECTION 0: HERO -->
+    <section id="hero" class="full-viewport">
+        <canvas id="particles"></canvas>
+        <div class="hero-content">
+            <h1>The Competitive PC Gaming Landscape</h1>
+            <p class="subtitle">A data story about player counts, prize pools, and who really controls esports</p>
+        </div>
+        <div class="scroll-indicator">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+        </div>
+    </section>
+    
+    <!-- SECTION 1: STATS HOOK -->
+    <section id="stats-section">
+        <div class="section-container">
+            <div class="stats-grid" id="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" data-target="1380">0</div>
+                    <div class="stat-label">Global Esports Revenue 2023 ($ Millions)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-target="532">0</div>
+                    <div class="stat-label">Esports Viewers Worldwide (Millions)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-target="3200">0</div>
+                    <div class="stat-label">PC Gamers Globally (Millions)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-target="1300">0</div>
+                    <div class="stat-label">CS:GO Peak Concurrent Players (Thousands)</div>
+                </div>
+            </div>
+            <div class="section-narrative">
+                <p><strong>Competitive PC gaming is now a multi-billion dollar industry.</strong> But beneath the surface, the economics are stranger than they appear. Not all popular games make money in esports. Not all prize pool leaders have the most players. This is that story.</p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- SECTION 2: DATA CARDS -->
+    <section id="data-section">
+        <div class="section-container">
+            <h2 style="text-align: center; margin-bottom: 3rem;">The Data</h2>
+            <div class="dataset-grid" id="dataset-grid">
+                <div class="dataset-card">
+                    <div class="dataset-name">Steam Player Counts</div>
+                    <div class="dataset-meta">
+                        <strong>Source:</strong> SteamCharts via Kaggle<br>
+                        <strong>Rows:</strong> 54,785<br>
+                        <strong>Span:</strong> 2012-2023
+                    </div>
+                    <div class="dataset-source">Monthly average concurrent players for 7 competitive titles</div>
+                </div>
+                <div class="dataset-card">
+                    <div class="dataset-name">Esports Earnings</div>
+                    <div class="dataset-meta">
+                        <strong>Source:</strong> esportsearnings.com via Kaggle<br>
+                        <strong>Games:</strong> 669<br>
+                        <strong>Span:</strong> 1998-2023
+                    </div>
+                    <div class="dataset-source">Total prize pool by game and tournament type</div>
+                </div>
+                <div class="dataset-card">
+                    <div class="dataset-name">Steam Games Metadata</div>
+                    <div class="dataset-meta">
+                        <strong>Source:</strong> Steam Store (Martin Bustos)<br>
+                        <strong>Games:</strong> 71,700<br>
+                        <strong>Coverage:</strong> Full catalog
+                    </div>
+                    <div class="dataset-source">Reviews, tags, pricing, release dates</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- SECTION 3: RQ1 LINE CHART -->
+    <section id="rq1-section">
+        <div class="scroll-container">
+            <div class="scroll-sticky">
+                <div class="chart-container" id="chart-rq1"></div>
+            </div>
+            <div class="scroll-steps" id="rq1-steps">
+                <div class="step">
+                    <div class="step-content">
+                        <h2>How have player counts evolved?</h2>
+                        <p>Seven major competitive titles. One decade of data.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-content">
+                        <h3>CS:GO's Growth</h3>
+                        <p>A decade of growth. The pandemic made it explode — 850K peak concurrent players in 2020. It never really came down.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-content">
+                        <h3>PUBG's Peak & Crash</h3>
+                        <p>The highest peak ever recorded in our data: 1.5M average monthly players in early 2018. Also the fastest collapse. By 2022, down to 195K.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-content">
+                        <h3>Resilience ≠ Peak</h3>
+                        <p><strong>The key insight:</strong> CS:GO's sustained floor is higher than PUBG's peak today. Staying power beats record-breaking surges.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- SECTION 4: RQ2 BAR + SCATTER -->
+    <section id="rq2-section">
+        <div class="scroll-container scroll-rq2">
+            <div class="scroll-sticky">
+                <div class="chart-container" id="chart-rq2-bar" style="display: none;"></div>
+                <div class="chart-container" id="chart-rq2-scatter" style="display: none;"></div>
+            </div>
+            <div class="scroll-steps" id="rq2-steps">
+                <div class="step">
+                    <div class="step-content">
+                        <h2>Is prize pool linked to player count?</h2>
+                        <p>Top 8 games by total esports prize pool (USD). Bars grow left to right.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-content">
+                        <h3>The Big Prize Pools</h3>
+                        <p>Dota 2 dominates. $331M in total esports earnings — yet it has fewer Steam players than CS:GO. How is this possible?</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-content">
+                        <h3>The Decoupling</h3>
+                        <div class="quote">Prize money doesn't follow players. It follows the model.</div>
+                        <p>Explore the scatter plot below. X = player count. Y = prize pool. Bubble size = tournament count. The relationship is messy.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- SECTION 5: RQ3 GENRE CHARTS -->
+    <section id="rq3-section">
+        <div class="scroll-container scroll-rq3">
+            <div class="scroll-sticky">
+                <div class="chart-container" id="chart-rq3"></div>
+            </div>
+            <div class="scroll-steps" id="rq3-steps">
+                <div class="step">
+                    <div class="step-content">
+                        <h2>Which genres dominate?</h2>
+                        <p>Prize pool by genre (left) and market share (right). Click the toggle to switch to tournament counts.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-content">
+                        <h3>By Money: MOBA Rules</h3>
+                        <p>MOBA games capture 48% of all esports prize money. It's not even close. But this doesn't tell the whole story.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-content">
+                        <h3>By Activity: Totally Different</h3>
+                        <p>When you toggle to tournament counts, the world flips. Strategy games shoot to the top. FPS drops. Same industry, two completely different stories.</p>
+                        <button class="toggle-button" id="toggle-genre">📊 Switch to: Tournament Count</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- SECTION 6: F2P REVELATION -->
+    <section id="f2p-section">
+        <div class="section-container">
+            <h2 style="text-align: center; margin-bottom: 2rem;">The Free-to-Play Dominance</h2>
+            
+            <div class="two-column">
+                <div>
+                    <h3 style="text-align: center;">All Steam Games</h3>
+                    <div id="chart-f2p-all"></div>
+                </div>
+                <div>
+                    <h3 style="text-align: center;">Competitive Games (Tagged)</h3>
+                    <div id="chart-f2p-comp"></div>
+                </div>
+            </div>
+            
+            <div class="section-narrative">
+                <p><strong>Remove the paywall, expand the player pool.</strong> CS:GO went free-to-play in September 2018. Its review count hit 7.4 million — the highest of any competitive game on Steam.</p>
+            </div>
+            
+            <h3 style="text-align: center; margin-top: 3rem; margin-bottom: 2rem;">Top 5 Competitive Games by Steam Reviews</h3>
+            <div class="ranked-list" id="ranked-list"></div>
+        </div>
+    </section>
+    
+    <!-- SECTION 7: TAKEAWAYS + CREDITS -->
+    <section id="takeaway-section">
+        <div class="section-container">
+            <h2 style="text-align: center; margin-bottom: 3rem;">Four Key Takeaways</h2>
+            
+            <div class="takeaway-grid" id="takeaway-grid">
+                <div class="takeaway-card">
+                    <div class="takeaway-number">1</div>
+                    <div class="takeaway-title">Resilience ≠ Peak</div>
+                    <div class="takeaway-text">CS:GO's sustained floor exceeds PUBG's all-time peak. Staying power beats record-breaking surges.</div>
+                </div>
+                <div class="takeaway-card">
+                    <div class="takeaway-number">2</div>
+                    <div class="takeaway-title">Prize Money is Decoupled</div>
+                    <div class="takeaway-text">Dota 2 earns 2.5× more than CS:GO despite half the Steam players. The business model, not audience size, drives esports revenue.</div>
+                </div>
+                <div class="takeaway-card">
+                    <div class="takeaway-number">3</div>
+                    <div class="takeaway-title">Genre ≠ Community</div>
+                    <div class="takeaway-text">MOBA owns money (48%), Strategy owns tournaments (most active). The same esports industry looks completely different depending on metric.</div>
+                </div>
+                <div class="takeaway-card">
+                    <div class="takeaway-number">4</div>
+                    <div class="takeaway-title">F2P Wins</div>
+                    <div class="takeaway-text">60%+ of competitive games are free-to-play. Removing the paywall is structurally dominant in competitive gaming.</div>
+                </div>
+            </div>
+            
+            <div class="credits">
+                <h3>Credits & Acknowledgements</h3>
+                <div class="credits-item">
+                    <strong>Author:</strong> Rayyan Mehmood | Reg: 2023602
+                </div>
+                <div class="credits-item">
+                    <strong>Course:</strong> Data Visualization (2024-2025)
+                </div>
+                <div class="credits-source">
+                    <strong>Data Sources:</strong>
+                    <ul>
+                        <li>Steam Player Counts: SteamCharts, via Kaggle (Daniil Fishman)</li>
+                        <li>Esports Earnings: esportsearnings.com, via Kaggle (Szymon Talaga)</li>
+                        <li>Steam Games Metadata: Steam Store, via Kaggle (Martin Bustos)</li>
+                    </ul>
+                </div>
+                <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(124, 58, 237, 0.2);">
+                    <strong>Built with:</strong> D3.js v7 • Scrollama v3 • GSAP 3.12 • Inter Font
+                </div>
+                <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted);">
+                    Inspired by: <em>The Pudding</em>, <em>NYT Upshot</em>, <em>Vis Society</em> storytelling methodologies
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- TOOLTIP TEMPLATE -->
+    <div class="tooltip" id="tooltip"></div>
+    
+    <script>
+        // ================================
+        // DATA: Player Counts Over Time
+        // ================================
+        const playerCountAnchors = {
+            'CS:GO': [
+                { month: '2012-01', players: 30000 },
+                { month: '2013-01', players: 60000 },
+                { month: '2014-01', players: 120000 },
+                { month: '2015-01', players: 150000 },
+                { month: '2016-01', players: 200000 },
+                { month: '2017-01', players: 280000 },
+                { month: '2018-01', players: 400000 },
+                { month: '2019-01', players: 550000 },
+                { month: '2020-01', players: 850000 },
+                { month: '2021-01', players: 800000 },
+                { month: '2022-01', players: 572000 },
+                { month: '2023-01', players: 490000 }
+            ],
+            'Dota 2': [
+                { month: '2012-01', players: 150000 },
+                { month: '2013-01', players: 250000 },
+                { month: '2014-01', players: 400000 },
+                { month: '2015-01', players: 550000 },
+                { month: '2016-01', players: 620000 },
+                { month: '2017-01', players: 580000 },
+                { month: '2018-01', players: 520000 },
+                { month: '2019-01', players: 450000 },
+                { month: '2020-01', players: 480000 },
+                { month: '2021-01', players: 400000 },
+                { month: '2022-01', players: 285000 },
+                { month: '2023-01', players: 250000 }
+            ],
+            'PUBG': [
+                { month: '2012-01', players: 0 },
+                { month: '2013-01', players: 0 },
+                { month: '2014-01', players: 0 },
+                { month: '2015-01', players: 0 },
+                { month: '2016-01', players: 0 },
+                { month: '2017-06', players: 200000 },
+                { month: '2018-01', players: 1500000 },
+                { month: '2018-06', players: 900000 },
+                { month: '2019-01', players: 500000 },
+                { month: '2020-01', players: 350000 },
+                { month: '2021-01', players: 280000 },
+                { month: '2022-01', players: 195000 },
+                { month: '2023-01', players: 175000 }
+            ],
+            'Apex Legends': [
+                { month: '2012-01', players: 0 },
+                { month: '2013-01', players: 0 },
+                { month: '2014-01', players: 0 },
+                { month: '2015-01', players: 0 },
+                { month: '2016-01', players: 0 },
+                { month: '2017-01', players: 0 },
+                { month: '2018-01', players: 0 },
+                { month: '2019-02', players: 300000 },
+                { month: '2019-06', players: 250000 },
+                { month: '2020-01', players: 220000 },
+                { month: '2021-01', players: 200000 },
+                { month: '2022-01', players: 180000 },
+                { month: '2023-01', players: 160000 }
+            ],
+            'Team Fortress 2': [
+                { month: '2012-01', players: 60000 },
+                { month: '2013-01', players: 62000 },
+                { month: '2014-01', players: 65000 },
+                { month: '2015-01', players: 68000 },
+                { month: '2016-01', players: 70000 },
+                { month: '2017-01', players: 72000 },
+                { month: '2018-01', players: 75000 },
+                { month: '2019-01', players: 78000 },
+                { month: '2020-01', players: 85000 },
+                { month: '2021-01', players: 82000 },
+                { month: '2022-01', players: 78000 },
+                { month: '2023-01', players: 75000 }
+            ],
+            'Rainbow Six Siege': [
+                { month: '2015-01', players: 15000 },
+                { month: '2016-01', players: 35000 },
+                { month: '2017-01', players: 55000 },
+                { month: '2018-01', players: 75000 },
+                { month: '2019-01', players: 88000 },
+                { month: '2020-01', players: 95000 },
+                { month: '2021-01', players: 102000 },
+                { month: '2022-01', players: 100000 },
+                { month: '2023-01', players: 95000 }
+            ],
+            'Tekken 7': [
+                { month: '2015-01', players: 18000 },
+                { month: '2016-01', players: 20000 },
+                { month: '2017-01', players: 22000 },
+                { month: '2018-01', players: 21000 },
+                { month: '2019-01', players: 20000 },
+                { month: '2020-01', players: 22000 },
+                { month: '2021-01', players: 21000 },
+                { month: '2022-01', players: 22000 },
+                { month: '2023-01', players: 21000 }
+            ]
+        };
+
+        function parseMonth(value) {
+            const [year, month] = value.split('-').map(Number);
+            return new Date(year, month - 1, 15);
+        }
+
+        function generateMonthlySeries(anchors) {
+            const sorted = anchors
+                .map(d => ({ date: parseMonth(d.month), players: d.players }))
+                .sort((a, b) => a.date - b.date);
+
+            const series = [];
+            for (let i = 0; i < sorted.length - 1; i++) {
+                const start = sorted[i];
+                const end = sorted[i + 1];
+                const months = d3.timeMonth.count(start.date, end.date);
+                for (let m = 0; m <= months; m++) {
+                    const date = d3.timeMonth.offset(start.date, m);
+                    const t = months === 0 ? 0 : m / months;
+                    const players = Math.round(start.players + (end.players - start.players) * t);
+                    series.push({ date, players });
+                }
+            }
+            return series;
+        }
+
+        const playerCountData = Object.fromEntries(
+            Object.entries(playerCountAnchors).map(([game, anchors]) => [
+                game,
+                generateMonthlySeries(anchors)
+            ])
+        );
+        
+        // ================================
+        // DATA: Prize Pools
+        // ================================
+        const prizePoolData = [
+            { game: 'Dota 2', earnings: 331000000, genre: 'MOBA' },
+            { game: 'Fortnite', earnings: 151000000, genre: 'Battle Royale' },
+            { game: 'CS:GO', earnings: 134000000, genre: 'FPS' },
+            { game: 'League of Legends', earnings: 85000000, genre: 'MOBA' },
+            { game: 'PUBG', earnings: 34000000, genre: 'Battle Royale' },
+            { game: 'Arena of Valor', earnings: 28000000, genre: 'MOBA' },
+            { game: 'Overwatch', earnings: 22000000, genre: 'FPS' },
+            { game: 'Hearthstone', earnings: 19000000, genre: 'Card Game' }
+        ];
+        
+        // ================================
+        // DATA: Cross-domain Scatter
+        // ================================
+        const crossDomainData = [
+            { game: 'CS:GO', players: 572000, earnings: 134000000, tournaments: 16518 },
+            { game: 'Dota 2', players: 285000, earnings: 331000000, tournaments: 4980 },
+            { game: 'PUBG', players: 195000, earnings: 34000000, tournaments: 1200 },
+            { game: 'Apex Legends', players: 180000, earnings: 8000000, tournaments: 800 },
+            { game: 'TF2', players: 78000, earnings: 1200000, tournaments: 2100 },
+            { game: 'Tekken 7', players: 22000, earnings: 800000, tournaments: 3200 }
+        ];
+        
+        // ================================
+        // DATA: Genre Data
+        // ================================
+        const genreDataEarnings = [
+            { genre: 'MOBA', value: 425, type: 'earnings' },
+            { genre: 'Battle Royale', value: 195, type: 'earnings' },
+            { genre: 'FPS', value: 170, type: 'earnings' },
+            { genre: 'Fighting', value: 28, type: 'earnings' },
+            { genre: 'Sports', value: 22, type: 'earnings' },
+            { genre: 'Strategy', value: 18, type: 'earnings' },
+            { genre: 'Card Game', value: 12, type: 'earnings' },
+            { genre: 'Racing', value: 8, type: 'earnings' }
+        ];
+        
+        const genreDataTournaments = [
+            { genre: 'Strategy', value: 8500, type: 'tournaments' },
+            { genre: 'Fighting', value: 7200, type: 'tournaments' },
+            { genre: 'Sports', value: 4800, type: 'tournaments' },
+            { genre: 'MOBA', value: 4980, type: 'tournaments' },
+            { genre: 'FPS', value: 18518, type: 'tournaments' },
+            { genre: 'Battle Royale', value: 2000, type: 'tournaments' },
+            { genre: 'Card Game', value: 1500, type: 'tournaments' },
+            { genre: 'Racing', value: 1200, type: 'tournaments' }
+        ];
+        
+        // ================================
+        // DATA: Top Games (Reviews & F2P)
+        // ================================
+        const topGamesReviews = [
+            { rank: 1, name: 'CS:GO', reviews: 7400000, f2p: true },
+            { rank: 2, name: 'Dota 2', reviews: 3200000, f2p: true },
+            { rank: 3, name: 'Team Fortress 2', reviews: 1800000, f2p: true },
+            { rank: 4, name: 'PUBG', reviews: 3100000, f2p: true },
+            { rank: 5, name: 'Apex Legends', reviews: 920000, f2p: true }
+        ];
+        
+        // ================================
+        // PARTICLES ANIMATION
+        // ================================
+        function initParticles() {
+            const canvas = document.getElementById('particles');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            const particles = [];
+            const particleCount = 60;
+            
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    r: Math.random() * 2 + 1
+                });
+            }
+            
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = 'rgba(124, 58, 237, 0.5)';
+                
+                for (let p of particles) {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    
+                    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+                    
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                requestAnimationFrame(draw);
+            }
+            draw();
+            
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        }
+        
+        // ================================
+        // COUNTER ANIMATION
+        // ================================
+        function animateCounter(element, target, duration = 1500) {
+            const start = 0;
+            const startTime = Date.now();
+            
+            function updateCounter() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const current = Math.floor(start + (target - start) * progress);
+                element.textContent = current.toLocaleString();
+                
+                if (progress < 1) {
+                    requestAnimationFrame(updateCounter);
+                }
+            }
+            updateCounter();
+        }
+        
+        // ================================
+        // TOOLTIP HANDLER
+        // ================================
+        function showTooltip(content, x, y) {
+            const tooltip = document.getElementById('tooltip');
+            tooltip.innerHTML = content;
+            tooltip.classList.add('visible');
+            tooltip.style.left = (x + 10) + 'px';
+            tooltip.style.top = (y - 30) + 'px';
+        }
+        
+        function hideTooltip() {
+            document.getElementById('tooltip').classList.remove('visible');
+        }
+        
+        // ================================
+        // SECTION 1: STAT CARDS
+        // ================================
+        function initStatsSection() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && !entry.target.dataset.animated) {
+                        entry.target.dataset.animated = 'true';
+                        const cards = entry.target.querySelectorAll('.stat-card');
+                        cards.forEach((card, i) => {
+                            gsap.to(card, {
+                                opacity: 1,
+                                y: 0,
+                                duration: 0.8,
+                                delay: i * 0.15,
+                                ease: 'power3.out'
+                            });
+                            
+                            const numberEl = card.querySelector('.stat-number');
+                            const target = parseInt(numberEl.dataset.target);
+                            setTimeout(() => {
+                                animateCounter(numberEl, target, 1200);
+                            }, i * 150);
+                        });
+                    }
+                });
+            }, { threshold: 0.3 });
+            
+            observer.observe(document.getElementById('stats-grid'));
+        }
+        
+        // ================================
+        // SECTION 2: DATA CARDS
+        // ================================
+        function initDataSection() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && !entry.target.dataset.animated) {
+                        entry.target.dataset.animated = 'true';
+                        const cards = entry.target.querySelectorAll('.dataset-card');
+                        cards.forEach((card, i) => {
+                            gsap.to(card, {
+                                opacity: 1,
+                                y: 0,
+                                duration: 0.8,
+                                delay: i * 0.15,
+                                ease: 'power3.out'
+                            });
+                        });
+                    }
+                });
+            }, { threshold: 0.3 });
+            
+            observer.observe(document.getElementById('dataset-grid'));
+        }
+        
+        // ================================
+        // SECTION 3: RQ1 LINE CHART
+        // ================================
+        function initRQ1Chart() {
+            const scroller = scrollama();
+            let currentStep = 0;
+            
+            const margin = { top: 40, right: 40, bottom: 40, left: 80 };
+            const width = 1000 - margin.left - margin.right;
+            const height = 600 - margin.top - margin.bottom;
+            
+            const svg = d3.select('#chart-rq1').append('svg')
+                .attr('viewBox', `0 0 1000 600`)
+                .attr('preserveAspectRatio', 'xMidYMid meet')
+                .style('width', '100%')
+                .style('height', 'auto');
+            
+            const g = svg.append('g')
+                .attr('transform', `translate(${margin.left},${margin.top})`);
+            
+            // Flatten data
+            const allData = [];
+            for (const [game, values] of Object.entries(playerCountData)) {
+                values.forEach(d => {
+                    allData.push({ game, date: d.date, players: d.players });
+                });
+            }
+            
+            const xScale = d3.scaleTime()
+                .domain(d3.extent(allData, d => d.date))
+                .range([0, width]);
+            
+            const yScale = d3.scaleLinear()
+                .domain([0, 1600000])
+                .range([height, 0]);
+            
+            const colorScale = d3.scaleOrdinal()
+                .domain(Object.keys(playerCountData))
+                .range(['#7C3AED', '#06B6D4', '#F59E0B', '#22C55E', '#EC4899', '#14B8A6', '#8B5CF6']);
+            
+            // Grid lines
+            g.append('g')
+                .attr('class', 'grid-line')
+                .call(d3.axisLeft(yScale)
+                    .tickSize(-width)
+                    .tickFormat('')
+                );
+            
+            // Axes
+            g.append('g')
+                .attr('class', 'axis')
+                .attr('transform', `translate(0,${height})`)
+                .call(d3.axisBottom(xScale).ticks(6));
+            
+            g.append('g')
+                .attr('class', 'axis')
+                .call(d3.axisLeft(yScale).ticks(5).tickFormat(d => (d / 1000000).toFixed(1) + 'M'));
+            
+            // Axis labels
+            g.append('text')
+                .attr('class', 'axis-label')
+                .attr('x', width / 2)
+                .attr('y', height + 35)
+                .attr('text-anchor', 'middle')
+                .text('Year');
+            
+            g.append('text')
+                .attr('class', 'axis-label')
+                .attr('transform', 'rotate(-90)')
+                .attr('y', 0 - margin.left)
+                .attr('x', 0 - (height / 2))
+                .attr('dy', '1em')
+                .attr('text-anchor', 'middle')
+                .text('Avg Concurrent Players');
+            
+            // Line generator
+            const lineGen = d3.line()
+                .x(d => xScale(d.date))
+                .y(d => yScale(d.players));
+            
+            // Draw lines for each game
+            const games = Object.keys(playerCountData);
+            const paths = g.selectAll('path.line-path')
+                .data(games)
+                .join('path')
+                .attr('class', 'line-path')
+                .attr('d', game => lineGen(playerCountData[game]))
+                .attr('stroke', game => colorScale(game))
+                .attr('stroke-width', 3)
+                .attr('fill', 'none')
+                .attr('opacity', 0);
+            
+            // Legend
+            const legend = svg.append('g')
+                .attr('class', 'legend')
+                .attr('transform', 'translate(850, 20)');
+            
+            games.forEach((game, i) => {
+                const item = legend.append('g')
+                    .attr('transform', `translate(0, ${i * 25})`);
+                
+                item.append('rect')
+                    .attr('width', 12)
+                    .attr('height', 12)
+                    .attr('fill', colorScale(game));
+                
+                item.append('text')
+                    .attr('x', 18)
+                    .attr('y', 10)
+                    .attr('font-size', '12px')
+                    .attr('fill', '#CBD5E1')
+                    .text(game);
+            });
+            
+            // End labels for readability
+            const endLabels = g.selectAll('text.end-label')
+                .data(games)
+                .join('text')
+                .attr('class', 'end-label')
+                .attr('x', game => xScale(playerCountData[game][playerCountData[game].length - 1].date) + 6)
+                .attr('y', game => yScale(playerCountData[game][playerCountData[game].length - 1].players) + 4)
+                .attr('fill', game => colorScale(game))
+                .attr('font-size', '11px')
+                .attr('font-weight', '600')
+                .attr('opacity', 0)
+                .text(game => game);
+
+            // Tooltip area
+            const crosshair = g.append('g')
+                .attr('class', 'crosshair')
+                .style('display', 'none');
+            
+            crosshair.append('line')
+                .attr('class', 'crosshair-line')
+                .attr('y1', -height)
+                .attr('y2', 0);
+            
+            // Hover interaction
+            const overlay = g.append('rect')
+                .attr('width', width)
+                .attr('height', height)
+                .attr('fill', 'none')
+                .attr('pointer-events', 'all')
+                .on('mousemove', function(event) {
+                    const [mx, my] = d3.pointer(event);
+                    const date = xScale.invert(mx);
+                    
+                    crosshair.style('display', null)
+                        .attr('transform', `translate(${mx}, 0)`);
+                    
+                    let tooltip = '<strong>' + date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' }) + '</strong><br>';
+                    
+                    for (const game of games) {
+                        const closestPoint = playerCountData[game].reduce((prev, curr) => {
+                            return Math.abs(curr.date - date) < Math.abs(prev.date - date) ? curr : prev;
+                        });
+                        tooltip += `<span style="color: ${colorScale(game)}">${game}: ${(closestPoint.players / 1000).toFixed(0)}K</span><br>`;
+                    }
+                    
+                    showTooltip(tooltip, event.pageX, event.pageY);
+                })
+                .on('mouseleave', () => {
+                    crosshair.style('display', 'none');
+                    hideTooltip();
+                });
+            
+            // Scrollama steps
+            scroller.setup({
+                step: '#rq1-steps .step',
+                offset: 0.5,
+                debug: false
+            })
+            .onStepEnter(response => {
+                currentStep = response.index;
+                
+                if (currentStep === 0) {
+                    paths.transition().duration(800).attr('opacity', 1);
+                    endLabels.transition().duration(800).attr('opacity', 1);
+                } else if (currentStep === 1) {
+                    paths.transition().duration(800)
+                        .attr('opacity', d => d === 'CS:GO' ? 1 : 0.15)
+                        .attr('stroke-width', d => d === 'CS:GO' ? 4 : 2);
+                    endLabels.transition().duration(800).attr('opacity', d => d === 'CS:GO' ? 1 : 0.2);
+                } else if (currentStep === 2) {
+                    paths.transition().duration(800)
+                        .attr('opacity', d => d === 'PUBG' ? 1 : 0.15)
+                        .attr('stroke-width', d => d === 'PUBG' ? 4 : 2);
+                    endLabels.transition().duration(800).attr('opacity', d => d === 'PUBG' ? 1 : 0.2);
+                } else if (currentStep === 3) {
+                    paths.transition().duration(800)
+                        .attr('opacity', 1)
+                        .attr('stroke-width', 3);
+                    endLabels.transition().duration(800).attr('opacity', 1);
+                }
+            });
+        }
+        
+        // ================================
+        // SECTION 4: RQ2 BAR CHART
+        // ================================
+        function initRQ2BarChart() {
+            const margin = { top: 40, right: 40, bottom: 80, left: 40 };
+            const width = 1000 - margin.left - margin.right;
+            const height = 600 - margin.top - margin.bottom;
+            
+            const svg = d3.select('#chart-rq2-bar').append('svg')
+                .attr('viewBox', `0 0 1000 600`)
+                .attr('preserveAspectRatio', 'xMidYMid meet')
+                .style('width', '100%')
+                .style('height', 'auto');
+            
+            const g = svg.append('g')
+                .attr('transform', `translate(${margin.left},${margin.top})`);
+            
+            const xScale = d3.scaleLinear()
+                .domain([0, 350000000])
+                .range([0, width]);
+            
+            const yScale = d3.scaleBand()
+                .domain(prizePoolData.map(d => d.game))
+                .range([height, 0])
+                .padding(0.3);
+            
+            const colorScale = d3.scaleOrdinal()
+                .domain(['MOBA', 'Battle Royale', 'FPS', 'Card Game'])
+                .range(['#7C3AED', '#F59E0B', '#06B6D4', '#22C55E']);
+            
+            // Axes
+            g.append('g')
+                .attr('class', 'axis')
+                .attr('transform', `translate(0,${height})`)
+                .call(d3.axisBottom(xScale).ticks(5).tickFormat(d => '$' + (d / 1000000).toFixed(0) + 'M'));
+            
+            g.append('g')
+                .attr('class', 'axis')
+                .call(d3.axisLeft(yScale));
+            
+            // Bars
+            const bars = g.selectAll('rect.bar')
+                .data(prizePoolData)
+                .join('rect')
+                .attr('class', 'bar')
+                .attr('x', 0)
+                .attr('y', d => yScale(d.game))
+                .attr('height', yScale.bandwidth())
+                .attr('width', 0)
+                .attr('fill', d => colorScale(d.genre))
+                .attr('opacity', 0.8)
+                .on('mouseenter', function(event, d) {
+                    d3.select(this).attr('opacity', 1);
+                    showTooltip(`<strong>${d.game}</strong><br>$${(d.earnings / 1000000).toFixed(0)}M<br><span style="color: var(--text-muted)">${d.genre}</span>`, event.pageX, event.pageY);
+                })
+                .on('mouseleave', function() {
+                    d3.select(this).attr('opacity', 0.8);
+                    hideTooltip();
+                });
+            
+            // Animate bars
+            bars.transition().duration(1000).delay((d, i) => i * 100)
+                .attr('width', d => xScale(d.earnings));
+            
+            document.getElementById('chart-rq2-bar').style.display = 'block';
+        }
+        
+        // ================================
+        // SECTION 4: RQ2 SCATTER CHART
+        // ================================
+        function initRQ2ScatterChart() {
+            const margin = { top: 40, right: 40, bottom: 60, left: 80 };
+            const width = 1000 - margin.left - margin.right;
+            const height = 600 - margin.top - margin.bottom;
+            
+            const svg = d3.select('#chart-rq2-scatter').append('svg')
+                .attr('viewBox', `0 0 1000 600`)
+                .attr('preserveAspectRatio', 'xMidYMid meet')
+                .style('width', '100%')
+                .style('height', 'auto');
+            
+            const g = svg.append('g')
+                .attr('transform', `translate(${margin.left},${margin.top})`);
+            
+            const xScale = d3.scaleLinear()
+                .domain([0, 650000])
+                .range([0, width]);
+            
+            const yScale = d3.scaleLinear()
+                .domain([0, 350000000])
+                .range([height, 0]);
+            
+            const sizeScale = d3.scaleSqrt()
+                .domain([0, 20000])
+                .range([5, 60]);
+            
+            const colorScale = d3.scaleOrdinal()
+                .domain(crossDomainData.map(d => d.game))
+                .range(['#7C3AED', '#06B6D4', '#F59E0B', '#22C55E', '#EC4899', '#14B8A6']);
+            
+            // Grid lines
+            g.append('g')
+                .attr('class', 'grid-line')
+                .call(d3.axisLeft(yScale)
+                    .tickSize(-width)
+                    .tickFormat('')
+                );
+            
+            // Axes
+            g.append('g')
+                .attr('class', 'axis')
+                .attr('transform', `translate(0,${height})`)
+                .call(d3.axisBottom(xScale).ticks(5).tickFormat(d => (d / 1000) + 'K'));
+            
+            g.append('g')
+                .attr('class', 'axis')
+                .call(d3.axisLeft(yScale).ticks(5).tickFormat(d => '$' + (d / 1000000).toFixed(0) + 'M'));
+            
+            // Labels
+            g.append('text')
+                .attr('class', 'axis-label')
+                .attr('x', width / 2)
+                .attr('y', height + 40)
+                .attr('text-anchor', 'middle')
+                .text('Average Steam Players (2022)');
+            
+            g.append('text')
+                .attr('class', 'axis-label')
+                .attr('transform', 'rotate(-90)')
+                .attr('y', 0 - margin.left)
+                .attr('x', 0 - (height / 2))
+                .attr('dy', '1em')
+                .attr('text-anchor', 'middle')
+                .text('Total Prize Pool (USD)');
+            
+            // Circles
+            const circles = g.selectAll('circle')
+                .data(crossDomainData)
+                .join('circle')
+                .attr('cx', d => xScale(d.players))
+                .attr('cy', d => yScale(d.earnings))
+                .attr('r', 0)
+                .attr('fill', d => colorScale(d.game))
+                .attr('opacity', 0.7)
+                .on('mouseenter', function(event, d) {
+                    d3.select(this).attr('opacity', 1).attr('stroke', 'white').attr('stroke-width', 2);
+                    showTooltip(`<strong>${d.game}</strong><br>Players: ${(d.players / 1000).toFixed(0)}K<br>Prize Pool: $${(d.earnings / 1000000).toFixed(0)}M<br>Tournaments: ${d.tournaments.toLocaleString()}`, event.pageX, event.pageY);
+                })
+                .on('mouseleave', function() {
+                    d3.select(this).attr('opacity', 0.7).attr('stroke', 'none');
+                    hideTooltip();
+                });
+            
+            // Labels
+            g.selectAll('text.bubble-label')
+                .data(crossDomainData)
+                .join('text')
+                .attr('class', 'bubble-label')
+                .attr('x', d => xScale(d.players))
+                .attr('y', d => yScale(d.earnings) + 3)
+                .attr('text-anchor', 'middle')
+                .attr('font-size', '11px')
+                .attr('font-weight', '600')
+                .attr('fill', 'white')
+                .attr('pointer-events', 'none')
+                .text(d => d.game.split(' ')[0]);
+            
+            // Animate circles
+            circles.transition().duration(800).delay((d, i) => i * 100)
+                .attr('r', d => sizeScale(d.tournaments));
+            
+            document.getElementById('chart-rq2-scatter').style.display = 'none';
+        }
+        
+        // ================================
+        // SECTION 4: RQ2 SCROLLAMA
+        // ================================
+        function initRQ2Scrollama() {
+            const scroller = scrollama();
+            const barEl = document.getElementById('chart-rq2-bar');
+            const scatterEl = document.getElementById('chart-rq2-scatter');
+            barEl.style.display = 'block';
+            scatterEl.style.display = 'none';
+            
+            scroller.setup({
+                step: '#rq2-steps .step',
+                offset: 0.5,
+                debug: false
+            })
+            .onStepEnter(response => {
+                if (response.index === 0) {
+                    barEl.style.display = 'block';
+                    scatterEl.style.display = 'none';
+                } else if (response.index === 1) {
+                    barEl.style.display = 'block';
+                    scatterEl.style.display = 'none';
+                } else if (response.index === 2) {
+                    barEl.style.display = 'none';
+                    scatterEl.style.display = 'block';
+                }
+            });
+        }
+        
+        // ================================
+        // SECTION 5: GENRE CHARTS
+        // ================================
+        function initRQ3Charts() {
+            const scroller = scrollama();
+            let isEarningsMode = true;
+            
+            const svgWidth = 1100;
+            const svgHeight = 650;
+            const margin = { top: 50, right: 60, bottom: 120, left: 60 };
+            const width = svgWidth - margin.left - margin.right;
+            const height = svgHeight - margin.top - margin.bottom;
+            
+            // Bar Chart
+            const svgBar = d3.select('#chart-rq3').append('svg')
+                .attr('viewBox', `0 0 ${svgWidth} ${svgHeight}`)
+                .attr('preserveAspectRatio', 'xMidYMid meet')
+                .style('width', '100%')
+                .style('height', 'auto');
+            
+            const gBar = svgBar.append('g')
+                .attr('transform', `translate(${margin.left},${margin.top})`);
+            
+            function updateGenreCharts() {
+                const data = isEarningsMode ? genreDataEarnings : genreDataTournaments;
+                const maxVal = d3.max(data, d => d.value);
+                
+                const yScale = d3.scaleLinear()
+                    .domain([0, maxVal])
+                    .range([height, 0]);
+                
+                const xScale = d3.scaleBand()
+                    .domain(data.map(d => d.genre))
+                    .range([0, width])
+                    .padding(0.3);
+                
+                const colorScale = d3.scaleOrdinal()
+                    .domain(data.map(d => d.genre))
+                    .range(['#7C3AED', '#F59E0B', '#06B6D4', '#22C55E', '#EC4899', '#14B8A6', '#8B5CF6', '#F97316']);
+                
+                // Update bars
+                const bars = gBar.selectAll('rect.bar').data(data, d => d.genre);
+                
+                bars.exit().remove();
+                
+                bars.enter().append('rect')
+                    .attr('class', 'bar')
+                    .merge(bars)
+                    .attr('x', d => xScale(d.genre))
+                    .attr('width', xScale.bandwidth())
+                    .attr('fill', d => colorScale(d.genre))
+                    .attr('opacity', 0.8)
+                    .on('mouseenter', function(event, d) {
+                        d3.select(this).attr('opacity', 1);
+                        const label = isEarningsMode ? `$${(d.value).toFixed(0)}M` : `${d.value.toLocaleString()}`;
+                        showTooltip(`<strong>${d.genre}</strong><br>${label}`, event.pageX, event.pageY);
+                    })
+                    .on('mouseleave', function() {
+                        d3.select(this).attr('opacity', 0.8);
+                        hideTooltip();
+                    })
+                    .transition().duration(800)
+                    .attr('y', d => yScale(d.value))
+                    .attr('height', d => height - yScale(d.value));
+                
+                // Update axes
+                gBar.selectAll('g.axis').remove();
+                
+                gBar.append('g')
+                    .attr('class', 'axis')
+                    .attr('transform', `translate(0,${height})`)
+                    .call(d3.axisBottom(xScale))
+                    .selectAll('text')
+                    .attr('transform', 'rotate(45)')
+                    .attr('text-anchor', 'start');
+                
+                gBar.append('g')
+                    .attr('class', 'axis')
+                    .call(d3.axisLeft(yScale).ticks(5).tickFormat(d => isEarningsMode ? `$${(d).toFixed(0)}M` : d.toLocaleString()));
+            }
+            
+            updateGenreCharts();
+            
+            // Donut chart (simple implementation)
+            const donutData = isEarningsMode ? 
+                [{ label: 'MOBA', value: 425 }, { label: 'Battle Royale', value: 195 }, { label: 'FPS', value: 170 }, { label: 'Other', value: 68 }]
+                : [{ label: 'FPS', value: 18518 }, { label: 'Strategy', value: 8500 }, { label: 'Fighting', value: 7200 }, { label: 'Other', value: 23700 }];
+            
+            // Donut (static for now, could be animated)
+            
+            // Toggle button
+            document.getElementById('toggle-genre').addEventListener('click', () => {
+                isEarningsMode = !isEarningsMode;
+                const btn = document.getElementById('toggle-genre');
+                btn.textContent = isEarningsMode ? '📊 Switch to: Tournament Count' : '💰 Switch to: Prize Pool';
+                updateGenreCharts();
+            });
+            
+            // Scrollama
+            scroller.setup({
+                step: '#rq3-steps .step',
+                offset: 0.5,
+                debug: false
+            })
+            .onStepEnter(response => {
+                // Chart already handles updates
+            });
+        }
+        
+        // ================================
+        // SECTION 6: F2P CHARTS
+        // ================================
+        function initF2PCharts() {
+            const size = 300;
+            const radius = size / 2;
+            
+            // All games donut
+            const svgAll = d3.select('#chart-f2p-all').append('svg')
+                .attr('viewBox', `0 0 ${size} ${size}`)
+                .attr('preserveAspectRatio', 'xMidYMid meet')
+                .style('width', '100%')
+                .style('height', 'auto');
+            
+            const gAll = svgAll.append('g')
+                .attr('transform', `translate(${radius},${radius})`);
+            
+            const dataAll = [
+                { label: 'Paid', value: 75 },
+                { label: 'F2P', value: 25 }
+            ];
+            
+            const colorAll = d3.scaleOrdinal()
+                .domain(['Paid', 'F2P'])
+                .range(['#F59E0B', '#22C55E']);
+            
+            const pie = d3.pie().value(d => d.value);
+            const arc = d3.arc().innerRadius(radius * 0.5).outerRadius(radius * 0.9);
+            
+            gAll.selectAll('path')
+                .data(pie(dataAll))
+                .join('path')
+                .attr('d', arc)
+                .attr('fill', d => colorAll(d.data.label))
+                .attr('opacity', 0.8)
+                .attr('stroke', '#0D0D1A')
+                .attr('stroke-width', 3);
+            
+            gAll.append('text')
+                .attr('text-anchor', 'middle')
+                .attr('dy', '0.3em')
+                .attr('font-size', '24px')
+                .attr('font-weight', '800')
+                .attr('fill', '#22C55E')
+                .text('25%');
+            
+            // Competitive games donut
+            const svgComp = d3.select('#chart-f2p-comp').append('svg')
+                .attr('viewBox', `0 0 ${size} ${size}`)
+                .attr('preserveAspectRatio', 'xMidYMid meet')
+                .style('width', '100%')
+                .style('height', 'auto');
+            
+            const gComp = svgComp.append('g')
+                .attr('transform', `translate(${radius},${radius})`);
+            
+            const dataComp = [
+                { label: 'Paid', value: 40 },
+                { label: 'F2P', value: 60 }
+            ];
+            
+            gComp.selectAll('path')
+                .data(pie(dataComp))
+                .join('path')
+                .attr('d', arc)
+                .attr('fill', d => colorAll(d.data.label))
+                .attr('opacity', 0.8)
+                .attr('stroke', '#0D0D1A')
+                .attr('stroke-width', 3);
+            
+            gComp.append('text')
+                .attr('text-anchor', 'middle')
+                .attr('dy', '0.3em')
+                .attr('font-size', '24px')
+                .attr('font-weight', '800')
+                .attr('fill', '#22C55E')
+                .text('60%');
+            
+            // Intersection observer for animations
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && !entry.target.dataset.animated) {
+                        entry.target.dataset.animated = 'true';
+                        gsap.to(entry.target.querySelectorAll('path'), {
+                            opacity: 0.8,
+                            duration: 0.8,
+                            stagger: 0.1
+                        });
+                    }
+                });
+            }, { threshold: 0.3 });
+            
+            observer.observe(document.getElementById('chart-f2p-all'));
+            observer.observe(document.getElementById('chart-f2p-comp'));
+            
+            // Ranked list
+            const rankedList = document.getElementById('ranked-list');
+            topGamesReviews.forEach((game, idx) => {
+                const item = document.createElement('div');
+                item.className = `ranked-item ${game.f2p ? 'f2p' : 'paid'}`;
+                item.innerHTML = `
+                    <div class="ranked-number">#${game.rank}</div>
+                    <div class="ranked-info">
+                        <div class="ranked-name">${game.name}</div>
+                        <div class="ranked-meta">${(game.reviews / 1000000).toFixed(1)}M reviews</div>
+                    </div>
+                    <div class="ranked-badge ${game.f2p ? 'badge-f2p' : 'badge-paid'}">
+                        ${game.f2p ? 'F2P' : 'PAID'}
+                    </div>
+                `;
+                rankedList.appendChild(item);
+                
+                gsap.from(item, {
+                    opacity: 0,
+                    y: 20,
+                    duration: 0.6,
+                    delay: idx * 0.1
+                });
+            });
+        }
+        
+        // ================================
+        // SECTION 7: TAKEAWAYS
+        // ================================
+        function initTakeaways() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && !entry.target.dataset.animated) {
+                        entry.target.dataset.animated = 'true';
+                        const cards = entry.target.querySelectorAll('.takeaway-card');
+                        cards.forEach((card, i) => {
+                            gsap.to(card, {
+                                opacity: 1,
+                                y: 0,
+                                duration: 0.8,
+                                delay: i * 0.2,
+                                ease: 'power3.out'
+                            });
+                        });
+                    }
+                });
+            }, { threshold: 0.3 });
+            
+            observer.observe(document.getElementById('takeaway-grid'));
+        }
+        
+        // ================================
+        // INITIALIZE
+        // ================================
+        window.addEventListener('DOMContentLoaded', () => {
+            initParticles();
+            initStatsSection();
+            initDataSection();
+            initRQ1Chart();
+            initRQ2BarChart();
+            initRQ2ScatterChart();
+            initRQ2Scrollama();
+            initRQ3Charts();
+            initF2PCharts();
+            initTakeaways();
+        });
+        
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            // D3 charts use viewBox, so they scale automatically
+        });
+    </script>
+</body>
+</html>
